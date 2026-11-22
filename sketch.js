@@ -225,6 +225,9 @@ function drawWorld() {
   drawingContext.rect(view.x, view.y, view.w, view.h);
   drawingContext.clip();
   translate(view.x, view.y);
+  noStroke();
+  fill(COLORS.worldBackground);
+  rect(0, 0, view.w, view.h);
   gameCamera.apply();
   noStroke();
   for (const obstacle of obstacles) {

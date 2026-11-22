@@ -111,7 +111,7 @@ function clearTerminalLog() {
 }
 
 function drawInteractionPrompt(centerX, topY, label = "Pressione E para interagir") {
-  fill(0);
+  fill(255);
   textSize(14);
   textAlign(CENTER, BOTTOM);
   text(label, centerX, topY - 8);

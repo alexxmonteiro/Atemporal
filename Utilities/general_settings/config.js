@@ -38,7 +38,8 @@ const COLORS = Object.freeze({
   companionPickup: "#00ff66",
   itemPickup: "#ff0000",
   keyPickup: "#d4a017",
-  obstacle: "#333333",
+  obstacle: "#ffffff",
+  worldBackground: "#000000",
   highlight: "#ffcc00",
 });
 
