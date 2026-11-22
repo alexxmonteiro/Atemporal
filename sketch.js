@@ -14,6 +14,18 @@ async function setup() {
     battleSprite = null;
   }
 
+  try {
+    hudOverlaySprite = await loadImage("../assets/sprites/Terminal.png");
+  } catch (error) {
+    hudOverlaySprite = null;
+  }
+
+  try {
+    battleOverlaySprite = await loadImage("../assets/sprites/battle-fase.png");
+  } catch (error) {
+    battleOverlaySprite = null;
+  }
+
   await loadGameOverAssets();
 
   await loadPlayerSprites();

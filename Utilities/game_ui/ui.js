@@ -1,6 +1,5 @@
 const HUD_COLORS = Object.freeze({
   background: "#111827",
-  border: "#c9d1db",
   text: "#e8edf5",
   logText: "#aeb8c6",
   viewport: "#ffffff",
@@ -12,8 +11,7 @@ const HUD_REF = Object.freeze({
   game: { x: 73, y: 25, w: 621, h: 240 },
   log: { x: 73, y: 271, w: 458, h: 71 },
   stats: { x: 537, y: 271, w: 157, h: 71 },
-  tab: { x: 339, y: 25, w: 98, h: 36, corner: 3 },
-  panelRadius: 1.5,
+  tab: { x: 339, y: 25, w: 98, h: 36 },
   padX: 4,
   firstLine: 10.5,
   lineStep: 16.5,
@@ -36,7 +34,6 @@ const BATTLE_REF = Object.freeze({
     name: { x: 236, y: 213 },
   },
   iconInset: 1.5,
-  iconRadius: 1,
   barRadius: 1,
   nameFontSize: 8.5,
   menuFontSize: 12,
@@ -77,6 +74,8 @@ const MENU_LAYOUT = Object.freeze({
 });
 
 let battleSprite = null;
+let hudOverlaySprite = null;
+let battleOverlaySprite = null;
 
 function getHudLayout() {
   const scale = Math.max(0.1, Math.min(width / HUD_REF.w, height / HUD_REF.h));
@@ -93,11 +92,11 @@ function getHudLayout() {
 
   return {
     scale,
-    stroke: Math.max(1, Math.round(scale)),
+    frame: place({ x: 0, y: 0, w: HUD_REF.w, h: HUD_REF.h }),
     game: place(HUD_REF.game),
     log: place(HUD_REF.log),
     stats: place(HUD_REF.stats),
-    tab: { ...place(HUD_REF.tab), corner: HUD_REF.tab.corner * scale },
+    tab: place(HUD_REF.tab),
   };
 }
 
@@ -164,49 +163,19 @@ function drawHudBackdrop() {
   pop();
 }
 
-function drawHudPanel(panel, layout) {
-  stroke(HUD_COLORS.border);
-  strokeWeight(layout.stroke);
-  fill(HUD_COLORS.background);
-  rect(panel.x, panel.y, panel.w, panel.h, HUD_REF.panelRadius * layout.scale);
+function drawOverlaySprite(sprite, layout) {
+  if (!sprite) return;
+
+  push();
+  imageMode(CORNER);
+  drawingContext.imageSmoothingEnabled = false;
+  image(sprite, layout.frame.x, layout.frame.y, layout.frame.w, layout.frame.h);
+  drawingContext.imageSmoothingEnabled = true;
+  pop();
 }
 
-function drawHudGameBorder(layout) {
-  const game = layout.game;
-
-  noFill();
-  stroke(HUD_COLORS.border);
-  strokeWeight(layout.stroke);
-  rect(game.x, game.y, game.w, game.h);
-}
-
-function drawHudTab(layout) {
-  const { x, y, w, h, corner } = layout.tab;
-  const cover = layout.stroke;
-
-  noStroke();
-  fill(HUD_COLORS.background);
-  beginShape();
-  vertex(x, y - cover);
-  vertex(x, y + h - corner);
-  vertex(x + corner, y + h);
-  vertex(x + w - corner, y + h);
-  vertex(x + w, y + h - corner);
-  vertex(x + w, y - cover);
-  endShape(CLOSE);
-
-  noFill();
-  stroke(HUD_COLORS.border);
-  strokeWeight(layout.stroke);
-  strokeJoin(MITER);
-  beginShape();
-  vertex(x, y);
-  vertex(x, y + h - corner);
-  vertex(x + corner, y + h);
-  vertex(x + w - corner, y + h);
-  vertex(x + w, y + h - corner);
-  vertex(x + w, y);
-  endShape();
+function drawHudTabLabel(layout) {
+  const { x, y, w } = layout.tab;
 
   noStroke();
   fill(HUD_COLORS.text);
@@ -295,11 +264,6 @@ function drawBattleIcon(layout, ref, color) {
   const box = battleRect(layout, ref);
   const inset = BATTLE_REF.iconInset * layout.scale;
 
-  stroke(HUD_COLORS.border);
-  strokeWeight(layout.stroke);
-  fill(HUD_COLORS.background);
-  rect(box.x, box.y, box.w, box.h, BATTLE_REF.iconRadius * layout.scale);
-
   noStroke();
   fill(color);
   rect(box.x + inset, box.y + inset, box.w - inset * 2, box.h - inset * 2);
@@ -337,9 +301,7 @@ function drawBattleArena() {
   const stats = mainCharacter.getStats();
 
   push();
-  noStroke();
-  fill(HUD_COLORS.background);
-  rect(layout.game.x, layout.game.y, layout.game.w, layout.game.h);
+  drawOverlaySprite(battleOverlaySprite, layout);
 
   drawBattleSprite(layout);
 
@@ -371,7 +333,6 @@ function drawBattleMenuPanel(layout) {
   const ref = BATTLE_REF.menu;
   const x = panel.x + ref.padX * scale;
 
-  drawHudPanel(panel, layout);
   noStroke();
   textAlign(LEFT, CENTER);
 
@@ -413,16 +374,13 @@ function drawHudFrame() {
   const layout = getHudLayout();
 
   push();
-  drawHudGameBorder(layout);
 
   if (isBattleActive()) {
-    drawHudPanel(layout.log, layout);
     drawHudLog(layout, battleLogLines);
     drawBattleMenuPanel(layout);
   } else {
-    drawHudTab(layout);
-    drawHudPanel(layout.log, layout);
-    drawHudPanel(layout.stats, layout);
+    drawOverlaySprite(hudOverlaySprite, layout);
+    drawHudTabLabel(layout);
     drawHudLog(layout);
     drawHudStats(layout);
   }
