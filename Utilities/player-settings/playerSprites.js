@@ -21,7 +21,7 @@ const PLAYER_SPRITE_FILES = Object.freeze({
     [PlayerFacing.RIGHT]: "char-idle-right.png",
   },
   [PlayerAnimState.WALK]: {
-    [PlayerFacing.DOWN]: "char-walk.png",
+    [PlayerFacing.DOWN]: "char-walk-front.png",
     [PlayerFacing.UP]: "char-walk-back.png",
     [PlayerFacing.LEFT]: "char-walk-left.png",
     [PlayerFacing.RIGHT]: "char-walk-right.png",
@@ -33,7 +33,7 @@ const PLAYER_ANIMATION = Object.freeze({
     [PlayerAnimState.IDLE]: 4,
     [PlayerAnimState.WALK]: 10,
   },
-  drawScale: 2,
+  drawScale: 3,
   offsetY: 0,
 });
 
