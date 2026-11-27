@@ -1,10 +1,13 @@
 class ItemPickup extends Pickup {
   constructor(x, y, name, effectType, effectValue, lockId = null) {
+    const isKey = effectType === ItemEffect.KEY;
+
     super(
       x,
       y,
       name,
-      effectType === ItemEffect.KEY ? COLORS.keyPickup : COLORS.itemPickup
+      isKey ? COLORS.keyPickup : COLORS.itemPickup,
+      isKey ? null : "potion"
     );
     this.effectType = effectType;
     this.effectValue = effectValue;

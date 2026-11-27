@@ -1,3 +1,21 @@
+const PICKUP_SPRITE_PATH = "assets/sprites/pickups/";
+
+const PICKUP_SPRITE_FILES = {
+  potion: "potion.png",
+  faisca: "companion_pickup_faisca.png",
+  miseria: "companion_pickup_miseria.png",
+};
+
+async function loadPickupSprites() {
+  for (const [key, file] of Object.entries(PICKUP_SPRITE_FILES)) {
+    try {
+      pickupSprites[key] = await loadImage(PICKUP_SPRITE_PATH + file);
+    } catch (error) {
+      console.warn(`Sprite de pickup não carregado: ${file}`);
+    }
+  }
+}
+
 async function setup() {
   const canvas = createCanvas(windowWidth, windowHeight);
   canvas.style("display", "block");
@@ -29,6 +47,9 @@ async function setup() {
   await loadGameOverAssets();
 
   await loadPlayerSprites();
+
+  await loadPlayerSprites();
+  await loadPickupSprites();
 
   mainCharacter = new MainCharacter(PLAYER_START.x, PLAYER_START.y);
   gameCamera = new Camera(CAMERA_SMOOTHING);
