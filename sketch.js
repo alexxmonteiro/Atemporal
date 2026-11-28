@@ -1,10 +1,14 @@
 const PICKUP_SPRITE_PATH = "assets/sprites/pickups/";
+const WALL_SPRITE_FILE = "assets/sprites/walls_sprite.png";
+const WALL_TILE_INDEX = { left: 0, middle: 2, right: 4 };
 
 const PICKUP_SPRITE_FILES = {
   potion: "potion.png",
   faisca: "companion_pickup_faisca.png",
   miseria: "companion_pickup_miseria.png",
 };
+
+let wallSprites = null;
 
 async function loadPickupSprites() {
   for (const [key, file] of Object.entries(PICKUP_SPRITE_FILES)) {
@@ -13,6 +17,21 @@ async function loadPickupSprites() {
     } catch (error) {
       console.warn(`Sprite de pickup não carregado: ${file}`);
     }
+  }
+}
+
+async function loadWallSprites() {
+  try {
+    const sheet = await loadImage(WALL_SPRITE_FILE);
+    const size = WALL_TILE_SIZE;
+    wallSprites = {
+      left: sheet.get(WALL_TILE_INDEX.left * size, 0, size, size),
+      middle: sheet.get(WALL_TILE_INDEX.middle * size, 0, size, size),
+      right: sheet.get(WALL_TILE_INDEX.right * size, 0, size, size),
+    };
+  } catch (error) {
+    wallSprites = null;
+    console.warn("Sprite de parede não carregada");
   }
 }
 
@@ -50,6 +69,7 @@ async function setup() {
 
   await loadPlayerSprites();
   await loadPickupSprites();
+  await loadWallSprites();
 
   mainCharacter = new MainCharacter(PLAYER_START.x, PLAYER_START.y);
   gameCamera = new Camera(CAMERA_SMOOTHING);
