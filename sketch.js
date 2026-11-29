@@ -1,21 +1,39 @@
 const PICKUP_SPRITE_PATH = "assets/sprites/pickups/";
+const KEY_SPRITE_PATH = "../../assets/sprites/pickups/";
 const WALL_SPRITE_FILE = "assets/sprites/walls_sprite.png";
 const WALL_TILE_INDEX = { left: 0, middle: 2, right: 4 };
 
 const PICKUP_SPRITE_FILES = {
-  potion: "potion.png",
-  faisca: "companion_pickup_faisca.png",
-  miseria: "companion_pickup_miseria.png",
+  potion: PICKUP_SPRITE_PATH + "potion.png",
+  faisca: PICKUP_SPRITE_PATH + "companion_pickup_faisca.png",
+  miseria: PICKUP_SPRITE_PATH + "companion_pickup_miseria.png",
+  key: KEY_SPRITE_PATH + "key.png",
 };
 
 let wallSprites = null;
 
 async function loadPickupSprites() {
-  for (const [key, file] of Object.entries(PICKUP_SPRITE_FILES)) {
+  for (const [key, path] of Object.entries(PICKUP_SPRITE_FILES)) {
     try {
-      pickupSprites[key] = await loadImage(PICKUP_SPRITE_PATH + file);
+      pickupSprites[key] = await loadImage(path);
     } catch (error) {
-      console.warn(`Sprite de pickup não carregado: ${file}`);
+      console.warn(`Sprite de pickup não carregado: ${path}`);
+    }
+  }
+}
+
+async function loadEnemySprites() {
+  const files = new Set();
+  for (const config of Object.values(ENEMY_SPRITE_FILES)) {
+    files.add(config.idle);
+    files.add(config.walk);
+  }
+
+  for (const file of files) {
+    try {
+      enemySprites[file] = await loadImage(ENEMY_SPRITE_PATH + file);
+    } catch (error) {
+      console.warn(`Sprite de inimigo não carregado: ${file}`);
     }
   }
 }
@@ -69,6 +87,7 @@ async function setup() {
 
   await loadPlayerSprites();
   await loadPickupSprites();
+  await loadEnemySprites();
   await loadWallSprites();
 
   mainCharacter = new MainCharacter(PLAYER_START.x, PLAYER_START.y);
@@ -158,7 +177,10 @@ function setupLevel(level) {
   }
 
   for (const e of data.enemies) {
-    const enemy = new Enemy(e.x, e.y, e.name, e.maxHp, e.direction);
+    const enemy = new Enemy(e.x, e.y, e.name, e.maxHp, e.direction, {
+      speed: e.speed,
+      attack: e.attack,
+    });
     levelSections[sectionIndexOf(boxCenter(enemy))].enemies.push(enemy);
   }
 

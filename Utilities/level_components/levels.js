@@ -90,10 +90,10 @@ const RAW_LEVELS = [
       { ...area(-411, -1380, -291, -1320), type: DoorType.TRIGGER, link: [9, 10] },
     ],
     enemies: [
-      { x: -50, y: -1484, name: "Inimigo Sombrio", maxHp: 50, direction: 'DOWN' },
-      { x: -488, y: -504, name: "Inimigo Sombrio", maxHp: 50, direction: 'DOWN' },
-      { x: -164, y: -296, name: "Inimigo Sombrio", maxHp: 50, direction: 'DOWN' },
-      { x: 496, y: -558, name: "Inimigo Sombrio", maxHp: 50, direction: 'DOWN' },
+      { x: -50, y: -1484, name: "Wendigo", maxHp: 20, direction: 'DOWN', speed: 1, attack: 5 },
+      { x: -531, y: -504, name: "Bruxa", maxHp: 20, direction: 'RIGHT', speed: 1, attack: 5 },
+      { x: -164, y: -296, name: "Wendigo", maxHp: 20, direction: 'DOWN', speed: 1, attack: 5 },
+      { x: 496, y: -558, name: "Wendigo", maxHp: 20, direction: 'DOWN', speed: 1, attack: 5 },
     ],
   },
   {
@@ -150,9 +150,9 @@ const RAW_LEVELS = [
       { ...area(120, -375, 237, -315), type: DoorType.TRIGGER, link: [0, 4] },
     ],
     enemies: [
-      { x: 382, y: -876, name: "Inimigo Sombrio", maxHp: 50, direction: 'DOWN' },
-      { x: 30, y: -498, name: "Inimigo Sombrio", maxHp: 50, direction: 'RIGHT' },
-      { x: -168, y: -218, name: "Inimigo Sombrio", maxHp: 50, direction: 'UP' },
+      { x: 382, y: -876, name: "Wendigo", maxHp: 20, direction: 'DOWN', speed: 1, attack: 5 },
+      { x: 30, y: -498, name: "Bruxa", maxHp: 20, direction: 'RIGHT', speed: 1, attack: 5 },
+      { x: -168, y: -218, name: "Skinwalker", maxHp: 20, direction: 'UP', speed: 1, attack: 5 },
     ],
   },
   {

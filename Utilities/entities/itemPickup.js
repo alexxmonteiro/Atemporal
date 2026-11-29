@@ -7,7 +7,7 @@ class ItemPickup extends Pickup {
       y,
       name,
       isKey ? COLORS.keyPickup : COLORS.itemPickup,
-      isKey ? null : "potion"
+      isKey ? "key" : "potion"
     );
     this.effectType = effectType;
     this.effectValue = effectValue;

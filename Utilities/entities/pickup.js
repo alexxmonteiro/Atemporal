@@ -4,6 +4,7 @@ const PICKUP_SPRITE_CONFIG = {
   potion: { drawSize: 48 },
   faisca: { drawSize: 64 },
   miseria: { drawSize: 64 },
+  key: { drawSize: 32 },
 };
 
 const PICKUP_SPRITE_DEFAULTS = {
