@@ -1,5 +1,6 @@
 const PICKUP_SPRITE_PATH = "assets/sprites/pickups/";
 const KEY_SPRITE_PATH = "../../assets/sprites/pickups/";
+const AMP_SPRITE_PATH = "../../assets/sprites/amp/";
 const WALL_SPRITE_FILE = "assets/sprites/walls_sprite.png";
 const WALL_TILE_INDEX = { left: 0, middle: 2, right: 4 };
 
@@ -10,6 +11,11 @@ const PICKUP_SPRITE_FILES = {
   key: KEY_SPRITE_PATH + "key.png",
 };
 
+const AMP_SPRITE_FILES = {
+  potion: AMP_SPRITE_PATH + "amp-potion.png",
+  key: AMP_SPRITE_PATH + "amp-key.png",
+};
+
 let wallSprites = null;
 
 async function loadPickupSprites() {
@@ -18,6 +24,16 @@ async function loadPickupSprites() {
       pickupSprites[key] = await loadImage(path);
     } catch (error) {
       console.warn(`Sprite de pickup não carregado: ${path}`);
+    }
+  }
+}
+
+async function loadAmpSprites() {
+  for (const [key, path] of Object.entries(AMP_SPRITE_FILES)) {
+    try {
+      ampSprites[key] = await loadImage(path);
+    } catch (error) {
+      console.warn(`Sprite amplificado não carregado: ${path}`);
     }
   }
 }
@@ -87,6 +103,7 @@ async function setup() {
 
   await loadPlayerSprites();
   await loadPickupSprites();
+  await loadAmpSprites();
   await loadEnemySprites();
   await loadWallSprites();
 

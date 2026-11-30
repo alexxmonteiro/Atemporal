@@ -73,9 +73,18 @@ const MENU_LAYOUT = Object.freeze({
   hint: { bottom: 40, size: 18 },
 });
 
+const AMP_SPRITE_LAYOUT = Object.freeze({
+  centerXRatio: 0.67,
+  centerYRatio: 0.5,
+  sizeRatio: 0.85,
+  floatPeriodMs: 3000,
+  floatAmplitudeRatio: 0.02,
+});
+
 let battleSprite = null;
 let hudOverlaySprite = null;
 let battleOverlaySprite = null;
+let ampSprites = {};
 
 function getHudLayout() {
   const scale = Math.max(0.1, Math.min(width / HUD_REF.w, height / HUD_REF.h));
@@ -443,6 +452,40 @@ function menuScale() {
   return isFullscreenWindow() ? base * MENU_LAYOUT.fullscreenScale : base;
 }
 
+function ampSpriteFor(item) {
+  if (item.effectType === ItemEffect.KEY) return ampSprites.key || null;
+  if (item.effectType === ItemEffect.HEAL) return ampSprites.potion || null;
+  return null;
+}
+
+function drawInventoryAmpSprite() {
+  if (gameState !== GameState.INVENTORY || inventory.length === 0) return;
+
+  const item = inventory[menu.subIndex];
+  if (!item) return;
+
+  const sprite = ampSpriteFor(item);
+  if (!sprite) return;
+
+  const size = height * AMP_SPRITE_LAYOUT.sizeRatio;
+  const phase = (millis() / AMP_SPRITE_LAYOUT.floatPeriodMs) * TWO_PI;
+  const offsetY = Math.sin(phase) * height * AMP_SPRITE_LAYOUT.floatAmplitudeRatio;
+
+  push();
+  imageMode(CENTER);
+  drawingContext.imageSmoothingEnabled = false;
+  tint(255, 255 * menuSlide.eased);
+  image(
+    sprite,
+    width * AMP_SPRITE_LAYOUT.centerXRatio,
+    height * AMP_SPRITE_LAYOUT.centerYRatio + offsetY,
+    size,
+    size
+  );
+  drawingContext.imageSmoothingEnabled = true;
+  pop();
+}
+
 function drawMenuOverlay() {
   push();
   noStroke();
@@ -532,6 +575,7 @@ function drawListMenu() {
     ? "ENTER: Usar Item | ESC: Voltar"
     : "ENTER: Equipar/Desequipar | ESC: Voltar";
 
+  drawInventoryAmpSprite();
   drawMenuHeader(subtitle);
 
   if (list.length === 0) {
