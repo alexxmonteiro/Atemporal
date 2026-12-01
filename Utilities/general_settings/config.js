@@ -1,4 +1,5 @@
 const GameState = Object.freeze({
+  TITLE: "TITLE",
   PLAYING: "PLAYING",
   MENU_MAIN: "MENU_MAIN",
   INVENTORY: "INVENTORY",

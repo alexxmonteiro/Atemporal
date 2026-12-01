@@ -106,10 +106,13 @@ async function setup() {
   await loadAmpSprites();
   await loadEnemySprites();
   await loadWallSprites();
+  await loadWallSprites();
+  await loadTitleAssets();
 
   mainCharacter = new MainCharacter(PLAYER_START.x, PLAYER_START.y);
   gameCamera = new Camera(CAMERA_SMOOTHING);
   setupLevel(1);
+  openTitleScreen();
 }
 
 function windowResized() {
@@ -337,6 +340,11 @@ function draw() {
   background(HUD_COLORS.background);
 
   if (!gameCamera || levelSections.length === 0) return;
+
+  if (gameState === GameState.TITLE) {
+    drawTitleScreen();
+    return;
+  }
 
   if (gameState === GameState.PLAYING) {
     mainCharacter.move(collisionBodies);

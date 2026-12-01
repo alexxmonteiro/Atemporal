@@ -1,4 +1,9 @@
 function keyPressed() {
+  if (gameState === GameState.TITLE) {
+    handleTitleInput();
+    return;
+  }
+
   if (gameState === GameState.GAME_OVER) {
     if (isLetterKey('r')) requestGameOverRetry();
     return;
