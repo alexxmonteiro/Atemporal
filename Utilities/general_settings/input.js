@@ -63,7 +63,7 @@ function tryUnlockDoor(door) {
   }
 
   const [usedKey] = inventory.splice(keyIndex, 1);
-  door.unlock();
+  door.unlock(true);
   unlockedLocks.add(door.lockId);
   rebuildCollisionBodies();
   showNotice(`Você usou ${usedKey.name} e destrancou a porta!`, true);
@@ -72,7 +72,7 @@ function tryUnlockDoor(door) {
 function interactWithDoor(door) {
   if (door.type === DoorType.LOCKED) {
     tryUnlockDoor(door);
-  } else if (door.type === DoorType.INTERACT) {
+  } else if (door.type === DoorType.INTERACT || door.isVent) {
     startDoorCutscene(door);
   } else {
     changeLevel(door.direction);

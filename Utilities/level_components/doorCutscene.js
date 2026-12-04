@@ -1,9 +1,12 @@
 const DOOR_SPRITE_PATH = "../../assets/sprites/";
 const DOOR_CUTSCENE_PATH = "../../assets/sprites/cutscenes/";
+const VENT_CUTSCENE_PATH = "../../assets/sprites/cutscenes/";
 
 const DOOR_SPRITE_FILES = Object.freeze({
   front: "door-front.png",
   back: "door-back.png",
+  locked: "locked-door.png",
+  vent: "vent.png",
 });
 
 const DOOR_CUTSCENE_FILES = Object.freeze({
@@ -17,25 +20,42 @@ const DOOR_CUTSCENE_FILES = Object.freeze({
     "door-opening-cutscene-l.png",
     "door-walking-cutscene-l.png",
   ],
+  vent: [
+    "vent-cutscene.png",
+    "vent-cutscene-walking.png",
+  ],
+});
+
+const DOOR_CUTSCENE_PATHS = Object.freeze({
+  r: DOOR_CUTSCENE_PATH,
+  l: DOOR_CUTSCENE_PATH,
+  vent: VENT_CUTSCENE_PATH,
+});
+
+const DOOR_CUTSCENE_FPS = Object.freeze({
+  r: [6, 10, 8],
+  l: [6, 10, 8],
+  vent: [6, 8],
 });
 
 const DOOR_CUTSCENE_TIMING = Object.freeze({
   frameWidth: 426,
-  fps: [6, 10, 8],
+  ventAspect: 16 / 9,
   fadeInMs: 400,
   fadeOutMs: 600,
   revealMs: 400,
 });
 
-const doorSprites = { front: null, back: null };
+const doorSprites = { front: null, back: null, locked: null, vent: null };
 
-const doorCutsceneSheets = { r: [], l: [] };
+const doorCutsceneSheets = { r: [], l: [], vent: [] };
 
 const doorCutsceneRuntime = {
   door: null,
   orientation: "r",
   startedAt: 0,
   durations: [],
+  fps: [],
   totalMs: 0,
 };
 
@@ -56,7 +76,9 @@ async function loadDoorAssets() {
 
     for (const file of files) {
       try {
-        doorCutsceneSheets[orientation].push(await loadImage(DOOR_CUTSCENE_PATH + file));
+        doorCutsceneSheets[orientation].push(
+          await loadImage(DOOR_CUTSCENE_PATHS[orientation] + file)
+        );
       } catch (error) {
         doorCutsceneSheets[orientation].push(null);
         console.warn(`Animação de porta não carregada: ${file}`);
@@ -66,16 +88,24 @@ async function loadDoorAssets() {
 }
 
 function getDoorSprite(door) {
+  if (door.isVent) return doorSprites.vent;
+  if (door.type === DoorType.LOCKED) return doorSprites.locked;
   return door.isBackView ? doorSprites.back : doorSprites.front;
 }
 
-function doorSheetFrameCount(sheet) {
-  return Math.max(1, Math.round(sheet.width / DOOR_CUTSCENE_TIMING.frameWidth));
+function doorSheetFrameCount(sheet, orientation) {
+  const frameWidth =
+    orientation === "vent"
+      ? sheet.height * DOOR_CUTSCENE_TIMING.ventAspect
+      : DOOR_CUTSCENE_TIMING.frameWidth;
+
+  return Math.max(1, Math.round(sheet.width / frameWidth));
 }
 
 function startDoorCutscene(door) {
   const orientation = door.cutsceneOrientation;
   const sheets = doorCutsceneSheets[orientation];
+  const fps = DOOR_CUTSCENE_FPS[orientation];
 
   if (sheets.length === 0 || sheets.some(sheet => !sheet)) {
     changeLevel(door.direction);
@@ -83,13 +113,14 @@ function startDoorCutscene(door) {
   }
 
   const durations = sheets.map(
-    (sheet, i) => (doorSheetFrameCount(sheet) / DOOR_CUTSCENE_TIMING.fps[i]) * 1000
+    (sheet, i) => (doorSheetFrameCount(sheet, orientation) / fps[i]) * 1000
   );
 
   doorCutsceneRuntime.door = door;
   doorCutsceneRuntime.orientation = orientation;
   doorCutsceneRuntime.startedAt = millis();
   doorCutsceneRuntime.durations = durations;
+  doorCutsceneRuntime.fps = fps;
   doorCutsceneRuntime.totalMs = durations.reduce((sum, d) => sum + d, 0);
 
   mainCharacter.isFrozen = true;
@@ -126,10 +157,10 @@ function drawDoorCutscene() {
   }
 
   const sheet = sheets[stage];
-  const frames = doorSheetFrameCount(sheet);
+  const frames = doorSheetFrameCount(sheet, runtime.orientation);
   const frame = Math.min(
     frames - 1,
-    Math.floor((local / 1000) * DOOR_CUTSCENE_TIMING.fps[stage])
+    Math.floor((local / 1000) * runtime.fps[stage])
   );
   const frameWidth = sheet.width / frames;
   const frameHeight = sheet.height;

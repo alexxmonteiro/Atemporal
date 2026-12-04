@@ -11,8 +11,8 @@ const DEFAULT_SECTIONS = [
 const RAW_LEVELS = [
   {
     obstacles: [
-      { x: -60, y: -158, w: 170, h: 32 },
-      { x: 134, y: -158, w: 166, h: 32 },
+      { x: -60, y: -174, w: 164, h: 48 },
+      { x: 140, y: -174, w: 160, h: 48 },
       { x: -60, y: -126, w: 30, h: 297 },
       { x: 270, y: -126, w: 30, h: 297 },
       { x: 90, y: -6, w: 60, h: 60 },
@@ -20,12 +20,12 @@ const RAW_LEVELS = [
       { x: 90, y: -6, w: 60, h: 60 },
     ],
     doors: [
-      { x: 110, y: -158, w: 24, h: 32, returnSpawn: { x: 100, y: -100 }, type: DoorType.INTERACT },
+      { x: 104, y: -174, w: 36, h: 48, returnSpawn: { x: 100, y: -100 }, type: DoorType.INTERACT },
     ],
   },
   {
     sections: [
-      [area(33, -162, 207, 197)],
+      [area(33, -162, 207, 213)],
       [area(33, -606, 474, -339), area(63, -339, 474, -162)],
       [area(-561, -339, 63, -162)],
       [area(-561, -696, -381, -339)],
@@ -64,8 +64,10 @@ const RAW_LEVELS = [
       { x: -411, y: -162, w: 30, h: 327 },
       { x: 33, y: -162, w: 30, h: 327 },
       { x: -561, y: 165, w: 180, h: 30 },
-      { x: 33, y: 165, w: 75, h: 32 },
-      { x: 132, y: 165, w: 75, h: 32 },
+      { x: 33, y: 165, w: 69, h: 48 },
+      { x: 138, y: 165, w: 69, h: 48 },
+      { x: 63, y: -981, w: 39, h: 48 },
+      { x: 138, y: -981, w: 39, h: 48 },
     ],
     companions: [
       { x: 768, y: -522, name: "Miséria", attackBonus: 10, hpBonus: 0, luckBonus: -5 },
@@ -75,9 +77,9 @@ const RAW_LEVELS = [
       { x: -498, y: -621, name: "Chave Enforcada", effectType: ItemEffect.KEY, effectValue: 0, lockId: "chave_enforcada" },
     ],
     doors: [
-      { x: -315, y: -1113, w: 24, h: 30, type: DoorType.VENT, returnSpawn: { x: -375, y: -1113 } },
-      { x: 63, y: -981, w: 114, h: 24, type: DoorType.LOCKED, lockId: "chave_enforcada" },
-      { x: 108, y: 165, w: 24, h: 32, type: DoorType.INTERACT, direction: DoorDirection.PREVIOUS },
+      { x: -321, y: -1110, w: 30, h: 24, type: DoorType.VENT, returnSpawn: { x: -375, y: -1113 } },
+      { x: 102, y: -981, w: 36, h: 48, type: DoorType.LOCKED, lockId: "chave_enforcada" },
+      { x: 102, y: 165, w: 36, h: 48, type: DoorType.INTERACT, direction: DoorDirection.PREVIOUS },
       { ...area(63, -192, 177, -132), type: DoorType.TRIGGER, link: [0, 1] },
       { ...area(33, -309, 93, -192), type: DoorType.TRIGGER, link: [1, 2] },
       { ...area(-531, -369, -411, -309), type: DoorType.TRIGGER, link: [2, 3] },
@@ -107,9 +109,9 @@ const RAW_LEVELS = [
     ],
     obstacles: [
       { x: -141, y: -921, w: 408, h: 30 },
-      { x: 321, y: -923, w: 318, h: 32 },
-      { x: 663, y: -923, w: 48, h: 32 },
-      { x: 711, y: -923, w: 30, h: 266 },
+      { x: 321, y: -939, w: 312, h: 48 },
+      { x: 669, y: -939, w: 42, h: 48 },
+      { x: 711, y: -939, w: 30, h: 282 },
       { x: -141, y: -891, w: 30, h: 114 },
       { x: 237, y: -891, w: 30, h: 84 },
       { x: 321, y: -891, w: 30, h: 84 },
@@ -143,7 +145,7 @@ const RAW_LEVELS = [
       { x: -78, y: -838, name: "Poção de Vida", effectType: ItemEffect.HEAL, effectValue: 50 },
     ],
     doors: [
-      { x: 639, y: -923, w: 24, h: 32, type: DoorType.INTERACT, returnSpawn: { x: 630, y: -860 } },
+      { x: 633, y: -939, w: 36, h: 48, type: DoorType.INTERACT, returnSpawn: { x: 630, y: -860 } },
       { ...area(-57, -891, 3, -777), type: DoorType.TRIGGER, link: [3, 4] },
       { ...area(237, -777, 297, -657), type: DoorType.TRIGGER, link: [4, 5] },
       { ...area(-57, -315, 3, -225), type: DoorType.TRIGGER, link: [0, 1] },
@@ -170,12 +172,12 @@ const RAW_LEVELS = [
       { x: -30, y: -177, w: 30, h: 351 },
       { x: 84, y: -123, w: 183, h: 54 },
       { x: 237, y: -69, w: 30, h: 243 },
-      { x: -30, y: 174, w: 135, h: 32 },
-      { x: 129, y: 174, w: 138, h: 32 },
+      { x: -30, y: 174, w: 129, h: 48 },
+      { x: 135, y: 174, w: 132, h: 48 },
       { x: 69, y: -408, w: 99, h: 54 },
     ],
     doors: [
-      { x: 105, y: 174, w: 24, h: 32, type: DoorType.INTERACT, direction: DoorDirection.PREVIOUS },
+      { x: 99, y: 174, w: 36, h: 48, type: DoorType.INTERACT, direction: DoorDirection.PREVIOUS },
     ],
     enemies: [
       { x: 106, y: -822, name: "Chefão", maxHp: 120, direction: 'DOWN' },
