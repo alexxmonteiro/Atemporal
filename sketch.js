@@ -101,6 +101,7 @@ async function setup() {
   await loadBattleIcons();
   await loadWallSprites();
   await loadTitleAssets();
+  await loadDoorAssets();
 
   mainCharacter = new MainCharacter(PLAYER_START.x, PLAYER_START.y);
   gameCamera = new Camera(CAMERA_SMOOTHING);
@@ -395,6 +396,11 @@ function draw() {
     return;
   }
 
+  if (gameState === GameState.DOOR_CUTSCENE) {
+    drawDoorCutscene();
+    return;
+  }
+
   if (gameState === GameState.PLAYING) {
     mainCharacter.move(collisionBodies);
     checkTriggerDoors();
@@ -419,4 +425,5 @@ function draw() {
 
   drawMenuDim();
   drawStateOverlay();
+  drawDoorReveal();
 }

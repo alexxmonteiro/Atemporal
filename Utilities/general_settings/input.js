@@ -9,6 +9,8 @@ function keyPressed() {
     return;
   }
 
+  if (gameState === GameState.DOOR_CUTSCENE) return;
+
   if (isEscapeKey() && handleBattleEscape()) return;
 
   if (gameState === GameState.BATTLE) {
@@ -70,6 +72,8 @@ function tryUnlockDoor(door) {
 function interactWithDoor(door) {
   if (door.type === DoorType.LOCKED) {
     tryUnlockDoor(door);
+  } else if (door.type === DoorType.INTERACT) {
+    startDoorCutscene(door);
   } else {
     changeLevel(door.direction);
   }

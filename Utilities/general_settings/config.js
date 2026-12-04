@@ -6,6 +6,7 @@ const GameState = Object.freeze({
   COMPANIONS: "COMPANIONS",
   BATTLE_TRANSITION: "BATTLE_TRANSITION",
   BATTLE: "BATTLE",
+  DOOR_CUTSCENE: "DOOR_CUTSCENE",
   GAME_OVER: "GAME_OVER",
 });
 
@@ -19,6 +20,7 @@ const DoorType = Object.freeze({
   INTERACT: "INTERACT",
   TRIGGER: "TRIGGER",
   LOCKED: "LOCKED",
+  VENT: "VENT",
 });
 
 const DoorDirection = Object.freeze({

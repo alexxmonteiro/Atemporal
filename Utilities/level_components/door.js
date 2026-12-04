@@ -6,7 +6,7 @@ class Door {
     this.h = h;
     this.type = type;
     this.direction = direction;
-    this.interactionRadius = 10;
+    this.interactionRadius = type === DoorType.INTERACT ? 24 : 10;
     this.link = options.link || null;
     this.lockId = options.lockId || null;
     this.locked = type === DoorType.LOCKED;
@@ -14,6 +14,10 @@ class Door {
 
   get isTrigger() {
     return this.type === DoorType.TRIGGER;
+  }
+
+  get isVent() {
+    return this.type === DoorType.VENT;
   }
 
   get isSectionLink() {
@@ -30,6 +34,14 @@ class Door {
 
   get isSolid() {
     return !this.isHidden;
+  }
+
+  get isBackView() {
+    return this.direction === DoorDirection.PREVIOUS;
+  }
+
+  get cutsceneOrientation() {
+    return this.isBackView ? "l" : "r";
   }
 
   get bounds() {
@@ -57,8 +69,24 @@ class Door {
     return distance <= maxDistance;
   }
 
+  drawSprite() {
+    const sprite = getDoorSprite(this);
+    if (!sprite) return false;
+
+    push();
+    imageMode(CORNER);
+    noSmooth();
+    drawingContext.imageSmoothingEnabled = false;
+    image(sprite, this.x, this.y, this.w, this.h);
+    pop();
+
+    return true;
+  }
+
   draw() {
     if (this.isHidden) return;
+    if (this.type === DoorType.INTERACT && this.drawSprite()) return;
+
     fill(this.isLocked ? COLORS.lockedDoor : COLORS.door);
     noStroke();
     rect(this.x, this.y, this.w, this.h);
