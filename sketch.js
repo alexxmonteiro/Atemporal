@@ -94,13 +94,11 @@ async function setup() {
   await loadGameOverAssets();
 
   await loadPlayerSprites();
-
-  await loadPlayerSprites();
   await loadPickupSprites();
   await loadAmpSprites();
   await loadEnemySprites();
   await loadBattleEnemySprites();
-  await loadWallSprites();
+  await loadBattleIcons();
   await loadWallSprites();
   await loadTitleAssets();
 

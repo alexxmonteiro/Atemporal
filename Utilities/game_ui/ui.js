@@ -98,6 +98,15 @@ const BATTLE_ENEMY_SPRITE_FILES = Object.freeze({
   },
 });
 
+const BATTLE_ICON_DIR = "../../assets/sprites/icons/";
+
+const BATTLE_ICON_FILES = Object.freeze({
+  player: "char-ico.png",
+  skinwalker: "skinwalker-ico.png",
+  wendigo: "wendigo-ico.png",
+  witch: "witch-ico.png",
+});
+
 const BATTLE_ENEMY_SPRITE_ALIASES = Object.freeze([
   ["skinwalker", "skinwalker"],
   ["skin walker", "skinwalker"],
@@ -116,6 +125,7 @@ const BATTLE_ENEMY_SPRITE_ANIM = Object.freeze({
 });
 
 let battleEnemySprites = {};
+let battleIcons = {};
 let battleEnemyHitTracker = { enemy: null, lastHp: 0, hitUntil: 0 };
 let hudOverlaySprite = null;
 let battleOverlaySprite = null;
@@ -303,6 +313,18 @@ async function loadBattleEnemySprites() {
   }
 }
 
+async function loadBattleIcons() {
+  battleIcons = {};
+
+  for (const [key, file] of Object.entries(BATTLE_ICON_FILES)) {
+    try {
+      battleIcons[key] = await loadImage(BATTLE_ICON_DIR + file);
+    } catch (error) {
+      console.warn(`Ícone de batalha não carregado: ${file}`);
+    }
+  }
+}
+
 function normalizeBattleEnemyKey(value) {
   return String(value || "")
     .normalize("NFD")
@@ -322,6 +344,23 @@ function battleEnemySpriteSetFor(enemy) {
 
     for (const [alias, key] of BATTLE_ENEMY_SPRITE_ALIASES) {
       if (normalized.includes(alias) && battleEnemySprites[key]) return battleEnemySprites[key];
+    }
+  }
+
+  return null;
+}
+
+function battleEnemyIconFor(enemy) {
+  const candidates = [enemy.spriteKey, enemy.type, enemy.id, enemy.name];
+
+  for (const candidate of candidates) {
+    const normalized = normalizeBattleEnemyKey(candidate);
+    if (!normalized) continue;
+
+    if (battleIcons[normalized]) return battleIcons[normalized];
+
+    for (const [alias, key] of BATTLE_ENEMY_SPRITE_ALIASES) {
+      if (normalized.includes(alias) && battleIcons[key]) return battleIcons[key];
     }
   }
 
@@ -376,13 +415,22 @@ function drawBattleSprite(layout) {
   drawingContext.imageSmoothingEnabled = true;
 }
 
-function drawBattleIcon(layout, ref, color) {
+function drawBattleIcon(layout, ref, icon, fallbackColor) {
   const box = battleRect(layout, ref);
   const inset = BATTLE_REF.iconInset * layout.scale;
 
   noStroke();
-  fill(color);
-  rect(box.x + inset, box.y + inset, box.w - inset * 2, box.h - inset * 2);
+
+  if (!icon) {
+    fill(fallbackColor);
+    rect(box.x + inset, box.y + inset, box.w - inset * 2, box.h - inset * 2);
+    return;
+  }
+
+  imageMode(CORNER);
+  drawingContext.imageSmoothingEnabled = false;
+  image(icon, box.x + inset, box.y + inset, box.w - inset * 2, box.h - inset * 2);
+  drawingContext.imageSmoothingEnabled = true;
 }
 
 function drawBattleBar(layout, ref, percent, anchorRight) {
@@ -422,11 +470,11 @@ function drawBattleArena() {
   drawBattleSprite(layout);
 
   drawBattleBar(layout, BATTLE_REF.enemy.bar, enemy.hp / enemy.maxHp, true);
-  drawBattleIcon(layout, BATTLE_REF.enemy.icon, 255);
+  drawBattleIcon(layout, BATTLE_REF.enemy.icon, battleEnemyIconFor(enemy), 255);
   drawBattleName(layout, BATTLE_REF.enemy.name, enemy.name, RIGHT);
 
   drawBattleBar(layout, BATTLE_REF.player.bar, mainCharacter.displayHp / stats.maxHp, false);
-  drawBattleIcon(layout, BATTLE_REF.player.icon, COLORS.player);
+  drawBattleIcon(layout, BATTLE_REF.player.icon, battleIcons.player, COLORS.player);
   drawBattleName(layout, BATTLE_REF.player.name, BATTLE_REF.playerName, LEFT);
   pop();
 }
