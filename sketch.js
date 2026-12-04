@@ -273,6 +273,61 @@ function checkSectionTransitions() {
   if (target !== undefined && target !== currentSection) activateSection(target);
 }
 
+function adjacentSectionLinks() {
+  const links = new Map();
+
+  for (const door of doors) {
+    if (!door.isSectionLink) continue;
+    if (!door.link.includes(currentSection)) continue;
+
+    for (const index of door.link) {
+      if (index === currentSection) continue;
+      if (!links.has(index)) links.set(index, []);
+      links.get(index).push(door);
+    }
+  }
+
+  return links;
+}
+
+function sectionShadowAlpha(linkDoors) {
+  const center = mainCharacter.center;
+  let nearest = Infinity;
+
+  for (const door of linkDoors) {
+    const doorCenter = boxCenter(door);
+    nearest = Math.min(nearest, dist(center.x, center.y, doorCenter.x, doorCenter.y));
+  }
+
+  const t = constrain(
+    (nearest - SECTION_SHADOW.nearDistance) /
+      (SECTION_SHADOW.farDistance - SECTION_SHADOW.nearDistance),
+    0,
+    1
+  );
+
+  return lerp(SECTION_SHADOW.minAlpha, SECTION_SHADOW.maxAlpha, t);
+}
+
+function drawSectionShadows() {
+  const links = adjacentSectionLinks();
+
+  for (const [index, linkDoors] of links) {
+    const section = levelSections[index];
+
+    for (const obstacle of section.visibleObstacles) {
+      obstacle.draw();
+    }
+
+    const alpha = sectionShadowAlpha(linkDoors) * 255;
+    noStroke();
+    fill(0, 0, 0, alpha);
+    for (const zoneRect of section.zone) {
+      rect(zoneRect.x, zoneRect.y, zoneRect.w, zoneRect.h);
+    }
+  }
+}
+
 function drawDoors() {
   for (const door of doors) {
     door.draw();
@@ -321,6 +376,7 @@ function drawWorld() {
   for (const obstacle of obstacles) {
     obstacle.draw();
   }
+  drawSectionShadows();
   updateAndDrawEnemies();
   drawDoors();
   drawPickups(companionPickups);

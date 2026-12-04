@@ -54,6 +54,13 @@ const MIN_HIT_CHANCE = 1 / 9;
 const SECTION_COLLISION_MARGIN = 30;
 const TERMINAL_LOG_LIMIT = 50;
 
+const SECTION_SHADOW = Object.freeze({
+  minAlpha: 0.45,
+  maxAlpha: 0.88,
+  nearDistance: 120,
+  farDistance: 520,
+});
+
 const MENU_SLIDE = Object.freeze({
   durationMs: 250,
   offsetRatio: 0.30,
