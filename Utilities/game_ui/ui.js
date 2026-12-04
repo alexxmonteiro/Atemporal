@@ -1,5 +1,5 @@
 const HUD_COLORS = Object.freeze({
-  background: "#111827",
+  background: "#000000",
   text: "#e8edf5",
   logText: "#aeb8c6",
   viewport: "#ffffff",
@@ -38,7 +38,7 @@ const BATTLE_REF = Object.freeze({
   nameFontSize: 8.5,
   menuFontSize: 12,
   hintFontSize: 5.5,
-  barTrack: "#6b7280",
+  barTrack: "#000000",
   menu: { padX: 8, firstLine: 14, lineStep: 17, hintY: 62, visibleLines: 2 },
   playerName: "Andarilho",
   hint: "W/S Navegar  Enter: Confirmar  ESC: Voltar",
@@ -81,7 +81,42 @@ const AMP_SPRITE_LAYOUT = Object.freeze({
   floatAmplitudeRatio: 0.02,
 });
 
-let battleSprite = null;
+const BATTLE_ENEMY_SPRITE_DIR = "../../assets/sprites/enemies/";
+
+const BATTLE_ENEMY_SPRITE_FILES = Object.freeze({
+  skinwalker: {
+    idle: "skinwalker-battle-mode.png",
+    damage: "skinwalker-damage-battle.png",
+  },
+  wendigo: {
+    idle: "wendigo-battle-mode.png",
+    damage: "wendigo-damage-battle.png",
+  },
+  witch: {
+    idle: "witch-battle-mode.png",
+    damage: "witch-damage-battle.png",
+  },
+});
+
+const BATTLE_ENEMY_SPRITE_ALIASES = Object.freeze([
+  ["skinwalker", "skinwalker"],
+  ["skin walker", "skinwalker"],
+  ["wendigo", "wendigo"],
+  ["windigo", "wendigo"],
+  ["witch", "witch"],
+  ["bruxa", "witch"],
+]);
+
+const BATTLE_ENEMY_SPRITE_ANIM = Object.freeze({
+  frames: 9,
+  frameSize: 128,
+  frameMs: 110,
+  hitMs: 350,
+  size: 2,
+});
+
+let battleEnemySprites = {};
+let battleEnemyHitTracker = { enemy: null, lastHp: 0, hitUntil: 0 };
 let hudOverlaySprite = null;
 let battleOverlaySprite = null;
 let ampSprites = {};
@@ -253,19 +288,91 @@ function battleRect(layout, r) {
   };
 }
 
+async function loadBattleEnemySprites() {
+  battleEnemySprites = {};
+
+  for (const [key, files] of Object.entries(BATTLE_ENEMY_SPRITE_FILES)) {
+    try {
+      battleEnemySprites[key] = {
+        idle: await loadImage(BATTLE_ENEMY_SPRITE_DIR + files.idle),
+        damage: await loadImage(BATTLE_ENEMY_SPRITE_DIR + files.damage),
+      };
+    } catch (error) {
+      console.warn(`Sprite de batalha não carregado: ${key}`);
+    }
+  }
+}
+
+function normalizeBattleEnemyKey(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function battleEnemySpriteSetFor(enemy) {
+  const candidates = [enemy.spriteKey, enemy.type, enemy.id, enemy.name];
+
+  for (const candidate of candidates) {
+    const normalized = normalizeBattleEnemyKey(candidate);
+    if (!normalized) continue;
+
+    if (battleEnemySprites[normalized]) return battleEnemySprites[normalized];
+
+    for (const [alias, key] of BATTLE_ENEMY_SPRITE_ALIASES) {
+      if (normalized.includes(alias) && battleEnemySprites[key]) return battleEnemySprites[key];
+    }
+  }
+
+  return null;
+}
+
+function updateBattleEnemyHitTracker(enemy) {
+  if (battleEnemyHitTracker.enemy !== enemy) {
+    battleEnemyHitTracker = { enemy, lastHp: enemy.hp, hitUntil: 0 };
+    return;
+  }
+
+  if (enemy.hp < battleEnemyHitTracker.lastHp) {
+    battleEnemyHitTracker.hitUntil = millis() + BATTLE_ENEMY_SPRITE_ANIM.hitMs;
+  }
+
+  battleEnemyHitTracker.lastHp = enemy.hp;
+}
+
 function drawBattleSprite(layout) {
   const box = battleRect(layout, BATTLE_REF.sprite);
+  const enemy = battle.enemy;
 
   noStroke();
 
-  if (!battleSprite) {
+  const set = enemy ? battleEnemySpriteSetFor(enemy) : null;
+
+  if (!set || !set.idle || !set.damage) {
     fill(255);
     rect(box.x, box.y, box.w, box.h);
     return;
   }
 
+  updateBattleEnemyHitTracker(enemy);
+
+  const isHurt = enemy.hp <= 0 || millis() < battleEnemyHitTracker.hitUntil;
+  const size = box.h * BATTLE_ENEMY_SPRITE_ANIM.size;
+  const dx = layout.game.x + (layout.game.w - size) / 2;
+  const dy = layout.game.y + (layout.game.h - size) / 2;
+  const frameSize = BATTLE_ENEMY_SPRITE_ANIM.frameSize;
+
+  imageMode(CORNER);
   drawingContext.imageSmoothingEnabled = false;
-  image(battleSprite, box.x, box.y, box.w, box.h);
+
+  if (isHurt) {
+    image(set.damage, dx, dy, size, size, 0, 0, frameSize, frameSize);
+  } else {
+    const frame = Math.floor(millis() / BATTLE_ENEMY_SPRITE_ANIM.frameMs) % BATTLE_ENEMY_SPRITE_ANIM.frames;
+    image(set.idle, dx, dy, size, size, frame * frameSize, 0, frameSize, frameSize);
+  }
+
   drawingContext.imageSmoothingEnabled = true;
 }
 

@@ -80,12 +80,6 @@ async function setup() {
   textFont(FONT_FAMILY);
 
   try {
-    battleSprite = await loadImage("../assets/battle-fase.png");
-  } catch (error) {
-    battleSprite = null;
-  }
-
-  try {
     hudOverlaySprite = await loadImage("../assets/sprites/Terminal.png");
   } catch (error) {
     hudOverlaySprite = null;
@@ -105,6 +99,7 @@ async function setup() {
   await loadPickupSprites();
   await loadAmpSprites();
   await loadEnemySprites();
+  await loadBattleEnemySprites();
   await loadWallSprites();
   await loadWallSprites();
   await loadTitleAssets();
