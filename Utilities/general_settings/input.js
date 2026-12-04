@@ -17,7 +17,15 @@ function keyPressed() {
   }
 
   if (isLetterKey('q')) {
-    if (gameState === GameState.PLAYING) openMainMenu();
+    if (gameState === GameState.PLAYING) {
+      openMainMenu();
+    } else if (
+      gameState === GameState.MENU_MAIN ||
+      gameState === GameState.INVENTORY ||
+      gameState === GameState.COMPANIONS
+    ) {
+      gameState = GameState.PLAYING;
+    }
     return;
   }
 
