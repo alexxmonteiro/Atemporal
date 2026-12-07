@@ -96,6 +96,10 @@ const BATTLE_ENEMY_SPRITE_FILES = Object.freeze({
     idle: "witch-battle-mode.png",
     damage: "witch-damage-battle.png",
   },
+  robo: {
+    idle: "boss-battle-mode.png",
+    damage: "boss-damage-battle.png",
+  },
 });
 
 const BATTLE_ICON_DIR = "../../assets/sprites/icons/";
@@ -105,6 +109,7 @@ const BATTLE_ICON_FILES = Object.freeze({
   skinwalker: "skinwalker-ico.png",
   wendigo: "wendigo-ico.png",
   witch: "witch-ico.png",
+  robo: "boss-icon.png",
 });
 
 const BATTLE_ENEMY_SPRITE_ALIASES = Object.freeze([
@@ -114,6 +119,7 @@ const BATTLE_ENEMY_SPRITE_ALIASES = Object.freeze([
   ["windigo", "wendigo"],
   ["witch", "witch"],
   ["bruxa", "witch"],
+  ["robo", "robo"],
 ]);
 
 const BATTLE_ENEMY_SPRITE_ANIM = Object.freeze({

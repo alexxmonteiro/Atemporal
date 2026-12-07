@@ -7,7 +7,13 @@ const ENEMY_SPRITE_FILES = Object.freeze({
   LEFT: { idle: "witch-idle-right.png", walk: "witch-walk-right.png", flip: true },
 });
 
-const ENEMY_SPRITE_NAMES = ["Wendigo", "Skinwalker", "Bruxa"];
+const BOSS_SPRITE_FILE = "boss-front-sprite.png";
+
+const ENEMY_NAME_SPRITE_FILES = Object.freeze({
+  "Robô": { idle: BOSS_SPRITE_FILE, walk: BOSS_SPRITE_FILE, flip: false, drawSize: 160 },
+});
+
+const ENEMY_SPRITE_NAMES = ["Wendigo", "Skinwalker", "Bruxa", "Robô"];
 
 const enemySprites = {};
 
@@ -36,8 +42,9 @@ class Enemy {
     this.defeated = false;
     this.spared = false;
 
+    const nameConfig = ENEMY_NAME_SPRITE_FILES[name];
     this.spriteEnabled = ENEMY_SPRITE_NAMES.includes(name);
-    this.drawSize = 128;
+    this.drawSize = (nameConfig && nameConfig.drawSize) || 128;
     this.frameDuration = 120;
     this.animOffset = Math.random() * 1000;
   }
@@ -69,9 +76,13 @@ class Enemy {
     }
   }
 
+  get spriteConfig() {
+    return ENEMY_NAME_SPRITE_FILES[this.name] || ENEMY_SPRITE_FILES[this.direction] || null;
+  }
+
   get currentSprite() {
     if (!this.spriteEnabled) return null;
-    const config = ENEMY_SPRITE_FILES[this.direction];
+    const config = this.spriteConfig;
     if (!config) return null;
     const file = this.isChasing ? config.walk : config.idle;
     return enemySprites[file] || null;
@@ -111,7 +122,7 @@ class Enemy {
   }
 
   drawSprite(sprite) {
-    const config = ENEMY_SPRITE_FILES[this.direction];
+    const config = this.spriteConfig;
     const frameSize = sprite.height;
     const frames = Math.max(1, Math.round(sprite.width / frameSize));
     const frame = Math.floor((millis() + this.animOffset) / this.frameDuration) % frames;

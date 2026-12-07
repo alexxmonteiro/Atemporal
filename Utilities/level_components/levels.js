@@ -180,7 +180,7 @@ const RAW_LEVELS = [
       { x: 99, y: 174, w: 36, h: 48, type: DoorType.INTERACT, direction: DoorDirection.PREVIOUS },
     ],
     enemies: [
-      { x: 106, y: -822, name: "Chefão", maxHp: 120, direction: 'DOWN' },
+      { x: 106, y: -822, name: "Robô", maxHp: 120, direction: 'DOWN' },
     ],
   },
 ];

@@ -1,6 +1,7 @@
 const PICKUP_SPRITE_PATH = "assets/sprites/pickups/";
 const KEY_SPRITE_PATH = "../../assets/sprites/pickups/";
 const AMP_SPRITE_PATH = "../../assets/sprites/amp/";
+const ENEMY_NAME_SPRITE_PATH = "assets/sprites/enemies/";
 const WALL_SPRITE_FILE = "assets/sprites/walls_sprite.png";
 const WALL_TILE_INDEX = { left: 0, middle: 2, right: 4 };
 
@@ -38,20 +39,25 @@ async function loadAmpSprites() {
   }
 }
 
-async function loadEnemySprites() {
+async function loadEnemySpriteGroup(configs, basePath) {
   const files = new Set();
-  for (const config of Object.values(ENEMY_SPRITE_FILES)) {
+  for (const config of configs) {
     files.add(config.idle);
     files.add(config.walk);
   }
 
   for (const file of files) {
     try {
-      enemySprites[file] = await loadImage(ENEMY_SPRITE_PATH + file);
+      enemySprites[file] = await loadImage(basePath + file);
     } catch (error) {
-      console.warn(`Sprite de inimigo não carregado: ${file}`);
+      console.warn(`Sprite de inimigo não carregado: ${basePath + file}`);
     }
   }
+}
+
+async function loadEnemySprites() {
+  await loadEnemySpriteGroup(Object.values(ENEMY_SPRITE_FILES), ENEMY_SPRITE_PATH);
+  await loadEnemySpriteGroup(Object.values(ENEMY_NAME_SPRITE_FILES), ENEMY_NAME_SPRITE_PATH);
 }
 
 async function loadWallSprites() {
