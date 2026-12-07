@@ -8,6 +8,7 @@ const GameState = Object.freeze({
   BATTLE: "BATTLE",
   DOOR_CUTSCENE: "DOOR_CUTSCENE",
   GAME_OVER: "GAME_OVER",
+  ENDING: "ENDING",
 });
 
 const BattleMenu = Object.freeze({

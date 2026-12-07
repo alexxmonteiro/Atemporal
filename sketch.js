@@ -107,6 +107,7 @@ async function setup() {
   await loadBattleIcons();
   await loadWallSprites();
   await loadTitleAssets();
+  await loadEndingAssets();
   await loadDoorAssets();
 
   mainCharacter = new MainCharacter(PLAYER_START.x, PLAYER_START.y);
@@ -399,6 +400,11 @@ function draw() {
 
   if (gameState === GameState.TITLE) {
     drawTitleScreen();
+    return;
+  }
+
+  if (gameState === GameState.ENDING) {
+    drawEndingScreen();
     return;
   }
 

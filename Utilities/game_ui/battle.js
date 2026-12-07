@@ -138,8 +138,12 @@ function resolvePlayerAttack() {
     battle.finished = true;
     gameState = GameState.GAME_OVER;
   } else if (battle.enemy.hp <= 0) {
-    rewardVictory();
-    battle.finished = true;
+    if (isFinalBoss(battle.enemy)) {
+      startEndingSequence();
+    } else {
+      rewardVictory();
+      battle.finished = true;
+    }
   } else {
     scheduleEnemyTurn();
   }

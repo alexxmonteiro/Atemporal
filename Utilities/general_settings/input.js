@@ -9,6 +9,11 @@ function keyPressed() {
     return;
   }
 
+  if (gameState === GameState.ENDING) {
+    handleEndingInput();
+    return;
+  }
+
   if (gameState === GameState.DOOR_CUTSCENE) return;
 
   if (isEscapeKey() && handleBattleEscape()) return;
