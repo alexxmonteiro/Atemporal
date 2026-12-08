@@ -69,6 +69,7 @@ function applyItemEffect(item) {
 }
 
 function damageEnemy(amount) {
+  playHitSound();
   battle.enemy.hp = Math.max(0, battle.enemy.hp - amount);
 }
 
@@ -92,6 +93,7 @@ function enemyTurn() {
 
   if (rollHit(attack.hitChance, -stats.luck, ENEMY_LUCK_DODGE_BONUS)) {
     mainCharacter.takeDamage(attack.damage);
+    playHitSound();
     battle.log = `O inimigo usou ${attack.label} e acertou! -${attack.damage} HP`;
   } else {
     battle.log = `O inimigo usou ${attack.label}, mas errou!`;

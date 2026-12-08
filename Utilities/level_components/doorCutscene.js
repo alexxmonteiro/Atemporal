@@ -57,6 +57,9 @@ const doorCutsceneRuntime = {
   durations: [],
   fps: [],
   totalMs: 0,
+  stage: 0,
+  lastStage: -1,
+  closingPlayed: false,
 };
 
 let doorRevealStartedAt = -1;
@@ -122,6 +125,9 @@ function startDoorCutscene(door) {
   doorCutsceneRuntime.durations = durations;
   doorCutsceneRuntime.fps = fps;
   doorCutsceneRuntime.totalMs = durations.reduce((sum, d) => sum + d, 0);
+  doorCutsceneRuntime.stage = 0;
+  doorCutsceneRuntime.lastStage = -1;
+  doorCutsceneRuntime.closingPlayed = false;
 
   mainCharacter.isFrozen = true;
   gameState = GameState.DOOR_CUTSCENE;
@@ -155,6 +161,8 @@ function drawDoorCutscene() {
     local -= runtime.durations[stage];
     stage++;
   }
+
+  handleDoorCutsceneAudio(runtime, stage, local);
 
   const sheet = sheets[stage];
   const frames = doorSheetFrameCount(sheet, runtime.orientation);

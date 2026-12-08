@@ -1,4 +1,9 @@
 function keyPressed() {
+  if (!audioState.unlocked) {
+    unlockAudio();
+    return;
+  }
+
   if (gameState === GameState.TITLE) {
     handleTitleInput();
     return;

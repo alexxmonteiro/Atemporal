@@ -85,6 +85,11 @@ async function setup() {
   await document.fonts.load(`16px ${FONT_FAMILY}`);
   textFont(FONT_FAMILY);
 
+  initAudio();
+  canvas.elt.tabIndex = 0;
+  canvas.elt.focus();
+  window.focus();
+
   try {
     hudOverlaySprite = await loadImage("../assets/sprites/Terminal.png");
   } catch (error) {
@@ -400,6 +405,9 @@ function drawWorld() {
 
 function draw() {
   background(HUD_COLORS.background);
+  updateAudio();
+
+  if (drawAudioGate()) return;
 
   if (!gameCamera || levelSections.length === 0) return;
 
