@@ -219,6 +219,7 @@ function resetGameToStart() {
   companions = [];
   unlockedLocks.clear();
   clearTerminalLog();
+  if (typeof resetLighting === "function") resetLighting();
   setupLevel(currentLevel);
 }
 
@@ -370,6 +371,7 @@ function drawStateOverlay() {
 
 function drawWorld() {
   const view = getGameViewport();
+  let lightPoint = null;
 
   push();
   drawingContext.beginPath();
@@ -380,6 +382,7 @@ function drawWorld() {
   fill(COLORS.worldBackground);
   rect(0, 0, view.w, view.h);
   gameCamera.apply();
+  lightPoint = typeof getLightScreenPoint === "function" ? getLightScreenPoint(view) : null;
   noStroke();
   for (const obstacle of obstacles) {
     obstacle.draw();
@@ -391,6 +394,8 @@ function drawWorld() {
   drawPickups(itemPickups);
   mainCharacter.draw();
   pop();
+
+  if (typeof renderAtmosphere === "function") renderAtmosphere(view, lightPoint);
 }
 
 function draw() {
