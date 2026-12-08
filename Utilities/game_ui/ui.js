@@ -475,6 +475,8 @@ function drawBattleArena() {
 
   drawBattleSprite(layout);
 
+  if (typeof renderBattleLighting === "function") renderBattleLighting(layout);
+
   drawBattleBar(layout, BATTLE_REF.enemy.bar, enemy.hp / enemy.maxHp, true);
   drawBattleIcon(layout, BATTLE_REF.enemy.icon, battleEnemyIconFor(enemy), 255);
   drawBattleName(layout, BATTLE_REF.enemy.name, enemy.name, RIGHT);

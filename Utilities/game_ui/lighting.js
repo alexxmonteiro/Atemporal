@@ -25,7 +25,7 @@
   });
 
   const FOG = Object.freeze({
-    areaPerBank: 36000,
+    areaPerBank: 42000,
     minCount: 12,
     maxCount: 40,
     minRadius: 190,

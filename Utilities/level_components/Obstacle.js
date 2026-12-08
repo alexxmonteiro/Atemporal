@@ -16,28 +16,26 @@ class Obstacle {
     }
 
     const size = WALL_TILE_SIZE;
-    const cols = Math.ceil(this.w / size);
-    const rows = Math.ceil(this.h / size);
+    const horizontal = this.w >= this.h;
+    const cols = Math.max(1, Math.round(this.w / size));
+    const rows = Math.max(1, Math.round(this.h / size));
 
     drawingContext.imageSmoothingEnabled = false;
 
     for (let c = 0; c < cols; c++) {
-      const dw = Math.min(size, this.w - c * size);
-      let sprite = wallSprites.middle;
-      let sx = 0;
+      const x0 = Math.round(this.x + (c * this.w) / cols);
+      const x1 = Math.round(this.x + ((c + 1) * this.w) / cols);
 
-      if (cols > 1) {
-        if (c === 0) {
-          sprite = wallSprites.left;
-        } else if (c === cols - 1) {
-          sprite = wallSprites.right;
-          sx = size - dw;
-        }
+      let sprite = wallSprites.middle;
+      if (horizontal && cols > 1) {
+        if (c === 0) sprite = wallSprites.left;
+        else if (c === cols - 1) sprite = wallSprites.right;
       }
 
       for (let r = 0; r < rows; r++) {
-        const dh = Math.min(size, this.h - r * size);
-        image(sprite, this.x + c * size, this.y + r * size, dw, dh, sx, 0, dw, dh);
+        const y0 = Math.round(this.y + (r * this.h) / rows);
+        const y1 = Math.round(this.y + ((r + 1) * this.h) / rows);
+        image(sprite, x0, y0, x1 - x0, y1 - y0);
       }
     }
   }

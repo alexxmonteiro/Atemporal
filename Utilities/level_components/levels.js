@@ -17,7 +17,6 @@ const RAW_LEVELS = [
       { x: 270, y: -126, w: 30, h: 297 },
       { x: 90, y: -6, w: 60, h: 60 },
       { x: -60, y: 171, w: 360, h: 30 },
-      { x: 90, y: -6, w: 60, h: 60 },
     ],
     doors: [
       { x: 104, y: -174, w: 36, h: 48, returnSpawn: { x: 100, y: -100 }, type: DoorType.INTERACT },
@@ -135,8 +134,6 @@ const RAW_LEVELS = [
       { x: -27, y: -195, w: 30, h: 372 },
       { x: -498, y: -81, w: 417, h: 30 },
       { x: -27, y: 177, w: 294, h: 30 },
-      { x: 456, y: -822, w: 114, h: 114 },
-      { x: -408, y: -252, w: 114, h: 114 },
     ],
     companions: [
       { x: -292, y: -504, name: "Faísca", attackBonus: -2, hpBonus: 60, luckBonus: 2 },
@@ -174,7 +171,6 @@ const RAW_LEVELS = [
       { x: 237, y: -69, w: 30, h: 243 },
       { x: -30, y: 174, w: 129, h: 48 },
       { x: 135, y: 174, w: 132, h: 48 },
-      { x: 69, y: -408, w: 99, h: 54 },
     ],
     doors: [
       { x: 99, y: 174, w: 36, h: 48, type: DoorType.INTERACT, direction: DoorDirection.PREVIOUS },
@@ -213,10 +209,20 @@ function scaleDoor(entry) {
   return door;
 }
 
+function dedupeRects(rects) {
+  const seen = new Set();
+  return rects.filter(r => {
+    const key = `${r.x},${r.y},${r.w},${r.h}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function scaleLevel(level) {
   return {
     sections: (level.sections || DEFAULT_SECTIONS).map(zone => zone.map(scaleRect)),
-    obstacles: (level.obstacles || []).map(scaleRect),
+    obstacles: dedupeRects((level.obstacles || []).map(scaleRect)),
     doors: (level.doors || []).map(scaleDoor),
     companions: (level.companions || []).map(scalePosition),
     items: (level.items || []).map(scalePosition),
