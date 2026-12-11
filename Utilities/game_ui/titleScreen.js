@@ -22,6 +22,7 @@ const TITLE_LAYOUT = Object.freeze({
 const TITLE_DUST_COUNT = 120;
 const TITLE_FADE_IN_MS = 900;
 const TITLE_FADE_OUT_MS = 500;
+const GAME_START_FADE_MS = 1500;
 
 const titleAssets = {
   background: null,
@@ -34,6 +35,7 @@ const titleRuntime = {
   leaving: false,
   leaveStartedAt: 0,
   quit: false,
+  gameStartFadeAt: -1,
 };
 
 async function loadTitleAssets() {
@@ -61,6 +63,7 @@ function openTitleScreen() {
   titleRuntime.selectedIndex = 0;
   titleRuntime.leaving = false;
   titleRuntime.quit = false;
+  titleRuntime.gameStartFadeAt = -1;
   titleRuntime.startedAt = millis();
   titleRuntime.particles = [];
 
@@ -80,12 +83,31 @@ function finishTitleLeaving() {
   if (titleRuntime.selectedIndex === 0) {
     gameState = GameState.PLAYING;
     mainCharacter.isFrozen = false;
+    titleRuntime.gameStartFadeAt = millis();
     return;
   }
 
   titleRuntime.quit = true;
   window.open("", "_self");
   window.close();
+}
+
+function drawGameStartFade() {
+  if (titleRuntime.gameStartFadeAt < 0) return;
+
+  const progress = (millis() - titleRuntime.gameStartFadeAt) / GAME_START_FADE_MS;
+
+  if (progress >= 1) {
+    titleRuntime.gameStartFadeAt = -1;
+    return;
+  }
+
+  push();
+  noStroke();
+  rectMode(CORNER);
+  fill(0, (1 - progress) * 255);
+  rect(0, 0, width, height);
+  pop();
 }
 
 function handleTitleInput() {

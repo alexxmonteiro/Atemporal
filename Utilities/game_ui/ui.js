@@ -615,19 +615,26 @@ function menuScale() {
   return isFullscreenWindow() ? base * MENU_LAYOUT.fullscreenScale : base;
 }
 
-function ampSpriteFor(item) {
-  if (item.effectType === ItemEffect.KEY) return ampSprites.key || null;
-  if (item.effectType === ItemEffect.HEAL) return ampSprites.potion || null;
+function ampSpriteFor(entry) {
+  if (gameState === GameState.COMPANIONS) {
+    return ampSprites[normalizeSpriteKey(entry.name)] || null;
+  }
+  if (entry.effectType === ItemEffect.KEY) return ampSprites.key || null;
+  if (entry.effectType === ItemEffect.HEAL) return ampSprites.potion || null;
   return null;
 }
 
 function drawInventoryAmpSprite() {
-  if (gameState !== GameState.INVENTORY || inventory.length === 0) return;
+  const isInventory = gameState === GameState.INVENTORY;
+  if (!isInventory && gameState !== GameState.COMPANIONS) return;
 
-  const item = inventory[menu.subIndex];
-  if (!item) return;
+  const list = isInventory ? inventory : companions;
+  if (list.length === 0) return;
 
-  const sprite = ampSpriteFor(item);
+  const entry = list[menu.subIndex];
+  if (!entry) return;
+
+  const sprite = ampSpriteFor(entry);
   if (!sprite) return;
 
   const size = height * AMP_SPRITE_LAYOUT.sizeRatio;

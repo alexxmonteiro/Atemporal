@@ -76,6 +76,45 @@ const BATTLE_BALANCE = Object.freeze({
   enemyWeakAttack: { label: "ATAQUE FRACO", hitChance: 0.9, damage: 8 },
 });
 
+const DEFAULT_ENEMY_PROFILE = Object.freeze({
+  hpMultiplier: 1,
+  strongChance: 0.5,
+  weakAttack: BATTLE_BALANCE.enemyWeakAttack,
+  strongAttack: BATTLE_BALANCE.enemyStrongAttack,
+});
+
+const ENEMY_PROFILES = Object.freeze({
+  Wendigo: {
+    hpMultiplier: 3,
+    strongChance: 0.5,
+    weakAttack: { label: "GARRADA PESADA", hitChance: 0.75, damage: 16 },
+    strongAttack: { label: "INVESTIDA BRUTAL", hitChance: 0.50, damage: 36 },
+  },
+  Skinwalker: {
+    hpMultiplier: 2,
+    strongChance: 0.45,
+    weakAttack: { label: "GOLPE RAPIDO", hitChance: 0.98, damage: 7 },
+    strongAttack: { label: "BOTE PRECISO", hitChance: 0.92, damage: 13 },
+  },
+  Bruxa: {
+    hpMultiplier: 2.2,
+    strongChance: 0.45,
+    weakAttack: { label: "MALDICAO FRACA", hitChance: 0.8, damage: 8 },
+    strongAttack: { label: "MALDICAO SOMBRIA", hitChance: 0.6, damage: 16 },
+  },
+  "Robô": {
+    hpMultiplier: 2,
+    strongChance: 0.4,
+    visionRadius: 400,
+    weakAttack: { label: "DESCARGA", hitChance: 0.85, damage: 12 },
+    strongAttack: { label: "RAJADA DEVASTADORA", hitChance: 0.68, damage: 24 },
+  },
+});
+
+function enemyProfileFor(name) {
+  return ENEMY_PROFILES[name] || DEFAULT_ENEMY_PROFILE;
+}
+
 const PROGRESSION = Object.freeze({
   baseExp: 10,
   expGrowth: 1.5,

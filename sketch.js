@@ -15,6 +15,8 @@ const PICKUP_SPRITE_FILES = {
 const AMP_SPRITE_FILES = {
   potion: AMP_SPRITE_PATH + "amp-potion.png",
   key: AMP_SPRITE_PATH + "amp-key.png",
+  faisca: AMP_SPRITE_PATH + "amp_companion_faisca.png",
+  miseria: AMP_SPRITE_PATH + "amp_companion_miseria.png",
 };
 
 let wallSprites = null;
@@ -451,4 +453,5 @@ function draw() {
   drawMenuDim();
   drawStateOverlay();
   drawDoorReveal();
+  drawGameStartFade();
 }

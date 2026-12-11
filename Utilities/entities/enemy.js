@@ -36,9 +36,10 @@ class Enemy {
     this.visionLength = 300;
     this.visionWidth = 60;
 
-    this.maxHp = maxHp;
-    this.hp = maxHp;
     this.name = name;
+    this.profile = enemyProfileFor(name);
+    this.maxHp = Math.max(1, Math.round(maxHp * this.profile.hpMultiplier));
+    this.hp = this.maxHp;
     this.defeated = false;
     this.spared = false;
 
@@ -59,6 +60,12 @@ class Enemy {
 
   get visionRect() {
     const center = this.center;
+
+    if (this.profile.visionRadius) {
+      const reach = this.profile.visionRadius;
+      return { x: center.x - reach, y: center.y - reach, w: reach * 2, h: reach * 2 };
+    }
+
     const length = this.visionLength;
     const width = this.visionWidth;
 

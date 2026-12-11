@@ -85,11 +85,10 @@ function scheduleEnemyTurn() {
 function enemyTurn() {
   if (battle.enemy.hp <= 0) return;
 
-  const useStrongAttack = Math.floor(random(0, 2)) === 1;
+  const profile = battle.enemy.profile || enemyProfileFor(battle.enemy.name);
+  const useStrongAttack = random() < profile.strongChance;
   const stats = mainCharacter.getStats();
-  const attack = useStrongAttack
-    ? BATTLE_BALANCE.enemyStrongAttack
-    : BATTLE_BALANCE.enemyWeakAttack;
+  const attack = useStrongAttack ? profile.strongAttack : profile.weakAttack;
 
   if (rollHit(attack.hitChance, -stats.luck, ENEMY_LUCK_DODGE_BONUS)) {
     mainCharacter.takeDamage(attack.damage);
