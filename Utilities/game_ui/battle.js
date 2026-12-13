@@ -109,11 +109,9 @@ function enemyTurn() {
 }
 
 function performStrongAttack(stats) {
-  const attack = BATTLE_BALANCE.playerStrongAttack;
-  const baseChance = random(attack.minHitChance, attack.maxHitChance);
+  const { hit, damage } = rollPlayerAttack(battle.enemy.name, PlayerAttack.STRONG, stats);
 
-  if (rollHit(baseChance, stats.luck)) {
-    const damage = Math.round(stats.attack * attack.attackMultiplier + attack.flatDamage);
+  if (hit) {
     damageEnemy(damage);
     battle.log = `Ataque Forte acertou! Causou ${damage} de dano!`;
   } else {
@@ -122,10 +120,9 @@ function performStrongAttack(stats) {
 }
 
 function performWeakAttack(stats) {
-  const attack = BATTLE_BALANCE.playerWeakAttack;
+  const { hit, damage } = rollPlayerAttack(battle.enemy.name, PlayerAttack.WEAK, stats);
 
-  if (rollHit(attack.hitChance, stats.luck)) {
-    const damage = Math.round(stats.attack * attack.attackMultiplier);
+  if (hit) {
     damageEnemy(damage);
     battle.log = `Ataque Fraco acertou! Causou ${damage} de dano.`;
   } else {

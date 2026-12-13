@@ -87,8 +87,8 @@ const ENEMY_PROFILES = Object.freeze({
   Wendigo: {
     hpMultiplier: 3,
     strongChance: 0.5,
-    weakAttack: { label: "GARRADA PESADA", hitChance: 0.75, damage: 16 },
-    strongAttack: { label: "INVESTIDA BRUTAL", hitChance: 0.50, damage: 36 },
+    weakAttack: { label: "GARRADA PESADA", hitChance: 0.75, damage: 20 },
+    strongAttack: { label: "INVESTIDA BRUTAL", hitChance: 0.65, damage: 36 },
   },
   Skinwalker: {
     hpMultiplier: 2,
@@ -111,8 +111,28 @@ const ENEMY_PROFILES = Object.freeze({
   },
 });
 
+const ENEMY_BUFF = Object.freeze({ hp: 1.5, damage: 1.5, hitChance: 0.85 });
+
+const UNBUFFED_ENEMIES = Object.freeze(["Robô"]);
+
+function buffAttack(attack) {
+  return {
+    ...attack,
+    damage: Math.round(attack.damage * ENEMY_BUFF.damage),
+    hitChance: ENEMY_BUFF.hitChance,
+  };
+}
+
 function enemyProfileFor(name) {
-  return ENEMY_PROFILES[name] || DEFAULT_ENEMY_PROFILE;
+  const profile = ENEMY_PROFILES[name] || DEFAULT_ENEMY_PROFILE;
+  if (UNBUFFED_ENEMIES.includes(name)) return profile;
+
+  return {
+    ...profile,
+    hpMultiplier: profile.hpMultiplier * ENEMY_BUFF.hp,
+    weakAttack: buffAttack(profile.weakAttack),
+    strongAttack: buffAttack(profile.strongAttack),
+  };
 }
 
 const PROGRESSION = Object.freeze({
